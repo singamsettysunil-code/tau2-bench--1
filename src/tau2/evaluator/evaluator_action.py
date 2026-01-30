@@ -69,16 +69,31 @@ class ActionEvaluator(EvaluatorBase):
         action_checks = []
         for gold_action in golden_actions:
             found = False
+            gold_action_reward = 0.0
+            gold_action_match = False
+            out = (False, 0.0)
+            partial = gold_action.allow_partial_match
+            if partial is None:
+                partial = False
+
             for pred_tool_call in predicted_tool_calls:
-                if gold_action.compare_with_tool_call(pred_tool_call):
-                    found = True
-                    break
-            if not found:
-                gold_action_reward = 0.0
-                gold_action_match = False
+                if partial:
+                    out = gold_action.compare_with_tool_call(pred_tool_call, partial)
+                    if out[0]:
+                        found = True
+                        break
+                else:
+                    if gold_action.compare_with_tool_call(pred_tool_call):
+                        found = True
+                        break
+
+            if partial:
+                gold_action_reward = out[1]
+                gold_action_match = found
             else:
-                gold_action_reward = 1.0
-                gold_action_match = True
+                gold_action_reward = 1.0 if found else 0.0
+                gold_action_match = found
+
             action_checks.append(
                 ActionCheck(
                     action=gold_action,
@@ -86,4 +101,5 @@ class ActionEvaluator(EvaluatorBase):
                     action_reward=gold_action_reward,
                 )
             )
+
         return action_checks
