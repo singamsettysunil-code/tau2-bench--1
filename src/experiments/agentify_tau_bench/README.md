@@ -63,6 +63,30 @@ The system uses two types of agents:
 uv sync
 ```
 
+## Docker Build & Run (End-to-End)
+
+### Option 1: Pull Pre-built Image (Recommended)
+
+```bash
+# Pull the pre-built image
+docker pull ghcr.io/binleiwang/tau2-hospitality:v1
+
+# Run the Green Agent
+docker run -e OPENAI_API_KEY=your_key_here -p 9001:9001 ghcr.io/binleiwang/tau2-hospitality:v1
+```
+
+### Option 2: Build from Source
+
+```bash
+# From the tau2-bench root directory
+docker build -f src/experiments/agentify_tau_bench/Dockerfile -t tau2-hospitality .
+
+# Run the Green Agent
+docker run -e OPENAI_API_KEY=your_key_here -p 9001:9001 tau2-hospitality:latest
+```
+
+The Green Agent will be available at `http://localhost:9001`.
+
 ## Configuration
 
 Create a `.env` file with your API keys:
