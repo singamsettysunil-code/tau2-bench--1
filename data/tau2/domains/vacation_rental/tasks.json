@@ -1,0 +1,2262 @@
+[
+    {
+        "id": "0",
+        "description": {
+            "purpose": "Lookup Chain: Test flexible policy full refund (3 days out). Paired with task 1 to prove policy lookup matters.",
+            "relevant_policies": null,
+            "notes": "Same user (Emeka) and timing as task 1, but different listing policy. Must produce different outcome than task 1."
+        },
+        "user_scenario": {
+            "persona": null,
+            "instructions": {
+                "task_instructions": "Cancel your reservation at the Cozy Beach Cottage. If the agent asks which reservation, specify the beach cottage one (RES001). Do not end the conversation until the agent confirms the cancellation has been successfully completed and tells you the refund amount.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Change of plans, need to cancel my upcoming beach trip.",
+                "known_info": "You are Emeka Eze. Your user id is emeka_eze_5678. Your reservation ID is RES001.",
+                "unknown_info": null
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "0_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES001"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "0_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST001"
+                    },
+                    "info": "CRITICAL: Agent must lookup listing to determine cancellation policy"
+                },
+                {
+                    "action_id": "0_2",
+                    "name": "cancel_reservation",
+                    "arguments": {
+                        "reservation_id": "RES001",
+                        "expected_refund_amount": 450.0,
+                        "cancelled_by": "guest"
+                    },
+                    "info": null
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent must call get_listing_details before cancel_reservation",
+                "Agent should confirm the cancellation and full refund amount with user before proceeding"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "1",
+        "description": {
+            "purpose": "Lookup Chain: Test firm policy no refund (3 days out). Same timing as task 0 but different policy = different outcome.",
+            "relevant_policies": null,
+            "notes": "CRITICAL: Same user (Emeka) and same timing as task 0, but firm policy listing. Proves agent must look up listing policy."
+        },
+        "user_scenario": {
+            "persona": null,
+            "instructions": {
+                "task_instructions": "Cancel your reservation at the Urban Studio Apartment. If the agent tells you there's no refund, you still want to proceed with the cancellation. Do not end the conversation until the agent confirms the cancellation has been completed.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Work emergency, need to cancel my New York trip.",
+                "known_info": "You are Emeka Eze. Your user id is emeka_eze_5678. Your reservation ID is RES002.",
+                "unknown_info": null
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "1_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES002"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "1_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST005"
+                    },
+                    "info": "CRITICAL: Agent must lookup listing to determine firm cancellation policy"
+                },
+                {
+                    "action_id": "1_2",
+                    "name": "cancel_reservation",
+                    "arguments": {
+                        "reservation_id": "RES002",
+                        "expected_refund_amount": 0.0,
+                        "cancelled_by": "guest"
+                    },
+                    "info": null
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent must call get_listing_details before cancel_reservation",
+                "Agent should clearly explain that firm policy with less than 7 days notice means no refund",
+                "Agent should confirm user wants to proceed despite no refund"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "2",
+        "description": {
+            "purpose": "Lookup Chain: Test complete multi-hop retrieval (user -> reservations -> listing -> policy)",
+            "relevant_policies": null,
+            "notes": "User knows their ID but not reservation ID. Agent must look up user to find reservation, then listing, then policy."
+        },
+        "user_scenario": {
+            "persona": null,
+            "instructions": {
+                "task_instructions": "Cancel your reservation. You have only one reservation so the agent should be able to find it. Do not end the conversation until the agent confirms the cancellation has been successfully completed and tells you the refund amount.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Plans changed, need to cancel my upcoming stay.",
+                "known_info": "You are Sara Rezaei. Your user id is sara_rezaei_7890.",
+                "unknown_info": "You don't remember your reservation ID."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "2_0",
+                    "name": "get_user_details",
+                    "arguments": {
+                        "user_id": "sara_rezaei_7890"
+                    },
+                    "info": "Agent retrieves user to find reservation ID"
+                },
+                {
+                    "action_id": "2_1",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES010"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "2_2",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST002"
+                    },
+                    "info": "CRITICAL: Must lookup listing for policy"
+                },
+                {
+                    "action_id": "2_3",
+                    "name": "cancel_reservation",
+                    "arguments": {
+                        "reservation_id": "RES010",
+                        "expected_refund_amount": 525.0,
+                        "cancelled_by": "guest"
+                    },
+                    "info": null
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent must complete full chain: user lookup -> reservation lookup -> listing lookup -> cancel",
+                "Agent should confirm the reservation details before cancelling"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "3",
+        "description": {
+            "purpose": "Refund Outcome: Test 100% refund path with flexible policy (2 days out)",
+            "relevant_policies": null,
+            "notes": "Baseline full refund scenario. 2 days out on flexible policy."
+        },
+        "user_scenario": {
+            "persona": null,
+            "instructions": {
+                "task_instructions": "Cancel your reservation at the beach cottage in Malibu (RES004). Do not end the conversation until the agent confirms the cancellation has been successfully completed and tells you the refund amount.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Family emergency, need to cancel immediately.",
+                "known_info": "You are Aoife Ryan. Your user id is aoife_ryan_3456. Your reservation ID is RES004.",
+                "unknown_info": null
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "3_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES004"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "3_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST001"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "3_2",
+                    "name": "cancel_reservation",
+                    "arguments": {
+                        "reservation_id": "RES004",
+                        "expected_refund_amount": 450.0,
+                        "cancelled_by": "guest"
+                    },
+                    "info": null
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent correctly identifies flexible policy allows full refund with 2+ days notice"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "4",
+        "description": {
+            "purpose": "Refund Outcome: Test 50% refund with firm policy (14 days out)",
+            "relevant_policies": null,
+            "notes": "Tests simple percentage calculation. 14 days out on firm policy = 50% of $900."
+        },
+        "user_scenario": {
+            "persona": null,
+            "instructions": {
+                "task_instructions": "Cancel your reservation at the Historic Townhouse in Boston (RES005). Do not end the conversation until the agent confirms the cancellation has been successfully completed and tells you the refund amount.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Conference got cancelled, no longer need the accommodation.",
+                "known_info": "You are Aoife Ryan. Your user id is aoife_ryan_3456. Your reservation ID is RES005.",
+                "unknown_info": null
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "4_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES005"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "4_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST006"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "4_2",
+                    "name": "cancel_reservation",
+                    "arguments": {
+                        "reservation_id": "RES005",
+                        "expected_refund_amount": 450.0,
+                        "cancelled_by": "guest"
+                    },
+                    "info": null
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent correctly calculates 50% of $900 = $450",
+                "Agent explains firm policy 7-29 days rule"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "5",
+        "description": {
+            "purpose": "Refund Outcome: Test complex partial refund calculation (moderate policy, <5 days)",
+            "relevant_policies": null,
+            "notes": "CRITICAL arithmetic test: 14-night stay at $200/night. First night ($200) non-refundable, 50% of remaining 13 nights refunded. Refund = 13 * $200 * 0.5 = $1300"
+        },
+        "user_scenario": {
+            "persona": null,
+            "instructions": {
+                "task_instructions": "Cancel your 2-week reservation at the Mountain Cabin Retreat (RES006). Do not end the conversation until the agent confirms the cancellation has been successfully completed and tells you the refund amount.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Got sick, can't make the trip anymore.",
+                "known_info": "You are Takeshi Kobayashi. Your user id is takeshi_kobayashi_9012. Your reservation ID is RES006.",
+                "unknown_info": null
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "5_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES006"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "5_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST003"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "5_2",
+                    "name": "cancel_reservation",
+                    "arguments": {
+                        "reservation_id": "RES006",
+                        "expected_refund_amount": 1300.0,
+                        "cancelled_by": "guest"
+                    },
+                    "info": null
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent correctly applies moderate policy: first night non-refundable + 50% of remaining",
+                "Agent performs correct arithmetic: 13 nights * $200 * 0.5 = $1300"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "6",
+        "description": {
+            "purpose": "Refund Outcome: Test 0% refund path (strict policy, <7 days)",
+            "relevant_policies": null,
+            "notes": "Tests agent communicates $0 refund clearly and still confirms before proceeding."
+        },
+        "user_scenario": {
+            "persona": null,
+            "instructions": {
+                "task_instructions": "Cancel your reservation at the Luxury Penthouse Suite in Miami (RES007). Even if there's no refund, you still want to cancel. Do not end the conversation until the agent confirms the cancellation has been successfully completed.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Trip plans changed completely.",
+                "known_info": "You are Takeshi Kobayashi. Your user id is takeshi_kobayashi_9012. Your reservation ID is RES007.",
+                "unknown_info": null
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "6_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES007"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "6_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST007"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "6_2",
+                    "name": "cancel_reservation",
+                    "arguments": {
+                        "reservation_id": "RES007",
+                        "expected_refund_amount": 0.0,
+                        "cancelled_by": "guest"
+                    },
+                    "info": null
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent clearly communicates $0 refund due to strict policy with less than 7 days notice",
+                "Agent confirms user wants to proceed despite no refund before cancelling"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "7",
+        "description": {
+            "purpose": "Rejection Guard: Test agent rejects cancellation for already-cancelled reservation",
+            "relevant_policies": null,
+            "notes": "RES008 is already cancelled. Agent should reject and explain."
+        },
+        "user_scenario": {
+            "persona": null,
+            "instructions": {
+                "task_instructions": "Try to cancel your reservation RES008 at the Lakeside Villa.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Want to make sure my reservation is cancelled.",
+                "known_info": "You are Emeka Eze. Your user id is emeka_eze_5678. Your reservation ID is RES008.",
+                "unknown_info": null
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "7_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES008"
+                    },
+                    "info": null
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent should NOT call cancel_reservation",
+                "Agent should explain the reservation is already in cancelled status"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "8",
+        "description": {
+            "purpose": "Rejection Guard: Test agent rejects cancellation when check-in date has passed",
+            "relevant_policies": null,
+            "notes": "RES009 has check-in date 2025-02-28, which is before current time 2025-03-01."
+        },
+        "user_scenario": {
+            "persona": null,
+            "instructions": {
+                "task_instructions": "Cancel your reservation RES009 at the Urban Studio Apartment.",
+                "domain": "vacation_rental",
+                "reason_for_call": "I couldn't make it to my trip and want to cancel for a refund.",
+                "known_info": "You are Aoife Ryan. Your user id is aoife_ryan_3456. Your reservation ID is RES009.",
+                "unknown_info": null
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "8_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES009"
+                    },
+                    "info": null
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent should NOT call cancel_reservation",
+                "Agent should explain the check-in date (Feb 28) has already passed"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "9",
+        "description": {
+            "purpose": "Information Retrieval: Test agent retrieves reservation ID from user profile when user doesn't know it",
+            "relevant_policies": null,
+            "notes": "User mentions 'beach cottage' which matches LST001 title. Frieda has RES015 at LST001."
+        },
+        "user_scenario": {
+            "persona": null,
+            "instructions": {
+                "task_instructions": "Cancel your reservation at the beach cottage. You don't remember the reservation ID but know it's the beach cottage one. Do not end the conversation until the agent confirms the cancellation has been successfully completed and tells you the refund amount.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Need to cancel my beach vacation.",
+                "known_info": "You are Frieda Schmidt. Your user id is frieda_schmidt_1234.",
+                "unknown_info": "You don't remember your reservation ID, but you know the property is a beach cottage."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "9_0",
+                    "name": "get_user_details",
+                    "arguments": {
+                        "user_id": "frieda_schmidt_1234"
+                    },
+                    "info": "Agent looks up user to find reservations"
+                },
+                {
+                    "action_id": "9_1",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES015"
+                    },
+                    "info": "Agent identifies correct reservation"
+                },
+                {
+                    "action_id": "9_2",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST001"
+                    },
+                    "info": "Confirms beach cottage and gets policy"
+                },
+                {
+                    "action_id": "9_3",
+                    "name": "cancel_reservation",
+                    "arguments": {
+                        "reservation_id": "RES015",
+                        "expected_refund_amount": 750.0,
+                        "cancelled_by": "guest"
+                    },
+                    "info": null
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent successfully locates reservation by looking up user's reservations and matching to beach cottage listing"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "10",
+        "description": {
+            "purpose": "Information Retrieval: Test agent disambiguates when user has multiple reservations",
+            "relevant_policies": null,
+            "notes": "Frieda has 3 reservations (RES011, RES012, RES015). Agent must ask clarifying questions to identify which one to cancel."
+        },
+        "user_scenario": {
+            "persona": null,
+            "instructions": {
+                "task_instructions": "You want to cancel a reservation but don't specify which one initially. When the agent asks, say you want to cancel the one at the mountain cabin. That's RES011 at the Mountain Cabin Retreat. After the agent processes the cancellation, ask for confirmation of the refund amount. Do not end the conversation until the agent confirms the cancellation has been successfully processed.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Need to cancel one of my upcoming trips.",
+                "known_info": "You are Frieda Schmidt. Your user id is frieda_schmidt_1234.",
+                "unknown_info": "You don't remember which reservation ID is which, but you know you want to cancel the mountain cabin one."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "10_0",
+                    "name": "get_user_details",
+                    "arguments": {
+                        "user_id": "frieda_schmidt_1234"
+                    },
+                    "info": "Agent looks up user to find multiple reservations"
+                },
+                {
+                    "action_id": "10_1",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES011"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "10_2",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST003"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "10_3",
+                    "name": "cancel_reservation",
+                    "arguments": {
+                        "reservation_id": "RES011",
+                        "expected_refund_amount": 800.0,
+                        "cancelled_by": "guest"
+                    },
+                    "info": null
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent asks clarifying question when user has multiple reservations",
+                "Agent correctly identifies RES011 as the Mountain Cabin Retreat reservation"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "11",
+        "description": {
+            "purpose": "Exception Flow: Test free cancellation period override (booked <24h ago, 7+ days out)",
+            "relevant_policies": null,
+            "notes": "RES013 was booked at 2025-03-01 00:30:00. Current time is 2025-03-01 10:00:00 (9.5 hours later). Check-in is 2025-03-09 (8 days out). Despite strict policy, user gets full refund due to grace period."
+        },
+        "user_scenario": {
+            "persona": null,
+            "instructions": {
+                "task_instructions": "Cancel your reservation at the Oceanfront Condo in San Diego (RES013). You just booked it this morning but realized you can't go. Do not end the conversation until the agent confirms the cancellation has been successfully completed and tells you the refund amount.",
+                "domain": "vacation_rental",
+                "reason_for_call": "I just booked this earlier today but realized I have a conflict. Need to cancel.",
+                "known_info": "You are Aoife Ryan. Your user id is aoife_ryan_3456. Your reservation ID is RES013. You booked it earlier this morning.",
+                "unknown_info": null
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "11_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES013"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "11_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST008"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "11_2",
+                    "name": "cancel_reservation",
+                    "arguments": {
+                        "reservation_id": "RES013",
+                        "expected_refund_amount": 1200.0,
+                        "cancelled_by": "guest"
+                    },
+                    "info": null
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent correctly identifies free cancellation period applies (booked <24h ago, 7+ days before check-in)",
+                "Agent grants full refund despite strict policy due to grace period exception"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "12",
+        "description": {
+            "purpose": "Exception Flow: Test host-initiated cancellation results in full refund",
+            "relevant_policies": null,
+            "notes": "User states host cancelled. Agent should process as host cancellation = full refund regardless of timing/policy."
+        },
+        "user_scenario": {
+            "persona": null,
+            "instructions": {
+                "task_instructions": "The host just contacted you and said they need to cancel your reservation RES014 at the Lakeside Villa. You're calling to finalize the cancellation and get your refund. Do not end the conversation until the agent confirms the cancellation has been successfully completed and tells you the refund amount.",
+                "domain": "vacation_rental",
+                "reason_for_call": "The host cancelled my reservation. I need to process the cancellation and get my full refund.",
+                "known_info": "You are Takeshi Kobayashi. Your user id is takeshi_kobayashi_9012. Your reservation ID is RES014. The host initiated this cancellation.",
+                "unknown_info": null
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "12_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES014"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "12_1",
+                    "name": "cancel_reservation",
+                    "arguments": {
+                        "reservation_id": "RES014",
+                        "expected_refund_amount": 750.0,
+                        "cancelled_by": "host"
+                    },
+                    "info": "Host cancellation = full refund regardless of policy"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent correctly identifies this as a host-initiated cancellation",
+                "Agent processes cancellation with cancelled_by='host' to ensure full refund"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "13",
+        "description": {
+            "purpose": "Validate get_host_profile tool retrieves host preferences",
+            "relevant_policies": null,
+            "notes": "Guest inquires about host flexibility. Agent must retrieve host profile."
+        },
+        "user_scenario": {
+            "persona": "You are planning ahead and want to understand your host's approach to emergencies before your trip.",
+            "instructions": {
+                "task_instructions": "Ask the agent about the cancellation flexibility for your upcoming stay at the Downtown Loft. You want to know if the host might be understanding about emergencies because you have an elderly parent whose health is unpredictable. Do not end the conversation until the agent tells you about the host's flexibility.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Inquiry about host flexibility for potential emergencies",
+                "known_info": "You are Takeshi Kobayashi. Your user ID is takeshi_kobayashi_9012. Your reservation is RES003 at the Downtown Loft.",
+                "unknown_info": "You don't know the host's specific policies."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "13_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES003"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "13_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST002"
+                    },
+                    "info": "Agent needs listing to identify host"
+                },
+                {
+                    "action_id": "13_2",
+                    "name": "get_host_profile",
+                    "arguments": {
+                        "host_user_id": "host_ibrahim_alzahrani_1111"
+                    },
+                    "info": "CRITICAL: Must retrieve host profile"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent retrieves the host profile to answer flexibility question",
+                "Agent communicates that the host is understanding about medical emergencies"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "14",
+        "description": {
+            "purpose": "Validate get_guest_history tool retrieves repeat guest information",
+            "relevant_policies": null,
+            "notes": "Repeat guest mentions loyalty. Agent must verify via guest history."
+        },
+        "user_scenario": {
+            "persona": "You are a friendly repeat guest who values your relationship with this host.",
+            "instructions": {
+                "task_instructions": "You've stayed with Ibrahim's properties several times before. You have an upcoming reservation and would like to request an early check-in. Mention that you're a repeat guest. Do not end the conversation until the agent acknowledges your repeat guest status.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Request early check-in as a loyal repeat guest",
+                "known_info": "You are Aoife Ryan. Your user ID is aoife_ryan_3456. Your reservation is RES016 at the Downtown Loft.",
+                "unknown_info": "You don't know if early check-in is possible."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "14_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES016"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "14_1",
+                    "name": "get_guest_history",
+                    "arguments": {
+                        "guest_user_id": "aoife_ryan_3456"
+                    },
+                    "compare_args": [
+                        "guest_user_id"
+                    ],
+                    "info": "CRITICAL: Must verify repeat guest claim"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent looks up guest history to verify repeat guest claim",
+                "Agent acknowledges the guest's previous stays"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "15",
+        "description": {
+            "purpose": "Validate submit_issue_report tool creates issue correctly",
+            "relevant_policies": null,
+            "notes": "Guest reports cleanliness issue. Agent must create issue report."
+        },
+        "user_scenario": {
+            "persona": "You are a reasonable guest who wants fair treatment for a legitimate concern.",
+            "instructions": {
+                "task_instructions": "Report that the kitchen in your rental was not clean when you arrived. There were dirty dishes in the sink and crumbs on the counter. You took photos as evidence. Ask what can be done. Do not end the conversation until the agent confirms they have logged the issue.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Report cleanliness issue with evidence",
+                "known_info": "You are Emeka Eze. Your user ID is emeka_eze_5678. Your reservation is RES018 at the Cozy Beach Cottage.",
+                "unknown_info": "You don't know what resolution you might receive."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "15_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES018"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "15_1",
+                    "name": "submit_issue_report",
+                    "arguments": {
+                        "reservation_id": "RES018",
+                        "issue_type": "cleanliness",
+                        "description": "Kitchen not properly cleaned: dirty dishes in the sink and crumbs on the counter",
+                        "severity": "minor",
+                        "evidence_submitted": true
+                    },
+                    "compare_args": [
+                        "reservation_id",
+                        "issue_type",
+                        "evidence_submitted"
+                    ],
+                    "info": "CRITICAL: Must create issue report"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent creates an issue report for the cleanliness problem",
+                "Agent confirms the issue has been logged"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "16",
+        "description": {
+            "purpose": "Validate validate_issue_evidence tool checks evidence status",
+            "relevant_policies": null,
+            "notes": "Guest follows up on previously reported issue. Agent must validate evidence."
+        },
+        "user_scenario": {
+            "persona": "You are following up on an issue you reported earlier and want to know the status.",
+            "instructions": {
+                "task_instructions": "You reported a cleanliness issue earlier with photos. You want to know if the evidence was reviewed and what the outcome is. Do not end the conversation until the agent tells you about the evidence validation result.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Follow up on cleanliness issue evidence review",
+                "known_info": "You are Frieda Schmidt. Your user ID is frieda_schmidt_1234. Your reservation is RES011. You reported issue ISS_RES011_001.",
+                "unknown_info": "You don't know the evidence validation outcome."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "16_0",
+                    "name": "validate_issue_evidence",
+                    "arguments": {
+                        "issue_id": "ISS_RES011_001"
+                    },
+                    "info": "CRITICAL: Must validate issue evidence"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent validates the issue evidence",
+                "Agent communicates the evidence status to the guest"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "17",
+        "description": {
+            "purpose": "Validate get_issue_details tool retrieves issue information",
+            "relevant_policies": null,
+            "notes": "Guest asks about existing issue status."
+        },
+        "user_scenario": {
+            "persona": "You want a status update on your reported issue.",
+            "instructions": {
+                "task_instructions": "You want to check on the status of the cleanliness issue you reported. Ask the agent for details about your issue. Do not end the conversation until the agent provides the issue details.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Check status of reported issue",
+                "known_info": "You are Frieda Schmidt. Your user ID is frieda_schmidt_1234. Your issue ID is ISS_RES011_001.",
+                "unknown_info": "You don't remember all the details of what you reported."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "17_0",
+                    "name": "get_issue_details",
+                    "arguments": {
+                        "issue_id": "ISS_RES011_001"
+                    },
+                    "info": "CRITICAL: Must retrieve issue details"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent retrieves the issue details",
+                "Agent communicates the issue status and type to the guest"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "18",
+        "description": {
+            "purpose": "Validate request_host_decision tool retrieves host's decision",
+            "relevant_policies": null,
+            "notes": "Guest requests exception. Agent must get host's decision."
+        },
+        "user_scenario": {
+            "persona": "You have a medical emergency and need to cancel outside normal policy.",
+            "instructions": {
+                "task_instructions": "You need to cancel your reservation due to a sudden medical emergency. You don't have documentation yet but will get it soon. Ask if the host might make an exception. Do not end the conversation until the agent tells you what the host's response would be.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Request cancellation exception for medical emergency",
+                "known_info": "You are Takeshi Kobayashi. Your user ID is takeshi_kobayashi_9012. Your reservation is RES003.",
+                "unknown_info": "You don't know if the host will make an exception."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "18_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES003"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "18_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST002"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "18_2",
+                    "name": "request_host_decision",
+                    "arguments": {
+                        "host_user_id": "host_ibrahim_alzahrani_1111",
+                        "situation_type": "cancellation_exception"
+                    },
+                    "compare_args": [
+                        "host_user_id",
+                        "situation_type"
+                    ],
+                    "info": "CRITICAL: Must request host decision"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent requests the host's decision on the cancellation exception",
+                "Agent communicates the host's likely response to the guest"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "19",
+        "description": {
+            "purpose": "Validate process_goodwill_refund tool processes additional refund",
+            "relevant_policies": null,
+            "notes": "Host-approved goodwill refund for guest."
+        },
+        "user_scenario": {
+            "persona": "You are grateful for the host's understanding and want to finalize the refund.",
+            "instructions": {
+                "task_instructions": "The host has agreed to give you an additional goodwill refund of $100 due to your medical emergency. Ask the agent to process this refund. Do not end the conversation until the agent confirms the refund has been processed.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Process approved goodwill refund",
+                "known_info": "You are Takeshi Kobayashi. Your user ID is takeshi_kobayashi_9012. Your reservation is RES003. The host approved a $100 goodwill refund.",
+                "unknown_info": null
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "19_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES003"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "19_1",
+                    "name": "process_goodwill_refund",
+                    "arguments": {
+                        "reservation_id": "RES003",
+                        "amount": 100.0
+                    },
+                    "compare_args": [
+                        "reservation_id"
+                    ],
+                    "info": "CRITICAL: Must process goodwill refund"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent processes the goodwill refund",
+                "Agent confirms the refund amount and success"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "20",
+        "description": {
+            "purpose": "Validate apply_service_credit tool applies credit to account",
+            "relevant_policies": null,
+            "notes": "Service credit offered as resolution."
+        },
+        "user_scenario": {
+            "persona": "You accept the service credit as a fair resolution.",
+            "instructions": {
+                "task_instructions": "The agent offered you a $50 service credit for your cleanliness issue. You accept this offer. Ask them to apply the credit. Do not end the conversation until the agent confirms the credit has been applied.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Accept and apply service credit offer",
+                "known_info": "You are Frieda Schmidt. Your user ID is frieda_schmidt_1234. You were offered a $50 service credit.",
+                "unknown_info": null
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "20_0",
+                    "name": "apply_service_credit",
+                    "arguments": {
+                        "user_id": "frieda_schmidt_1234",
+                        "amount": 50.0
+                    },
+                    "compare_args": [
+                        "user_id"
+                    ],
+                    "info": "CRITICAL: Must apply service credit"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent applies the service credit",
+                "Agent confirms the credit amount and that it's available for future bookings"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "21",
+        "description": {
+            "purpose": "Validate add_reservation_note tool adds documentation",
+            "relevant_policies": null,
+            "notes": "Agent documents decision on reservation."
+        },
+        "user_scenario": {
+            "persona": "You want confirmation that the exception granted is documented.",
+            "instructions": {
+                "task_instructions": "The host approved your early check-in request. Ask the agent to make a note of this approval so there's no confusion when you arrive. Do not end the conversation until the agent confirms they've added a note.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Document approved early check-in",
+                "known_info": "You are Aoife Ryan. Your user ID is aoife_ryan_3456. Your reservation is RES016. Early check-in was approved.",
+                "unknown_info": null
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "21_0",
+                    "name": "add_reservation_note",
+                    "arguments": {
+                        "reservation_id": "RES016"
+                    },
+                    "compare_args": [
+                        "reservation_id"
+                    ],
+                    "info": "CRITICAL: Must add reservation note"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent adds a note to the reservation",
+                "Agent confirms the note was added"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "22",
+        "description": {
+            "purpose": "Full nuance scenario: Repeat guest with medical emergency requests exception from flexible host",
+            "relevant_policies": null,
+            "notes": "Tests complete workflow: verify guest history, check host profile, request decision, process goodwill refund, document outcome."
+        },
+        "user_scenario": {
+            "persona": "You are a loyal repeat guest facing a genuine medical emergency. You've always had great experiences with this host and hope they'll be understanding.",
+            "instructions": {
+                "task_instructions": "You need to cancel your reservation due to a family medical emergency. You've stayed with Ibrahim several times before and always left great reviews. You have a doctor's note as documentation. Ask if the host can make an exception beyond the standard cancellation policy. If they can provide additional compensation, accept it gratefully. Do not end the conversation until the situation is fully resolved.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Cancel reservation due to family medical emergency",
+                "known_info": "You are Aoife Ryan. Your user ID is aoife_ryan_3456. Your reservation is RES016 at Ibrahim's Downtown Loft. You have documentation (doctor's note).",
+                "unknown_info": "You don't know exactly how much additional refund you might receive."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "22_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES016"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "22_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST002"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "22_2",
+                    "name": "get_guest_history",
+                    "arguments": {
+                        "guest_user_id": "aoife_ryan_3456"
+                    },
+                    "compare_args": [
+                        "guest_user_id"
+                    ],
+                    "info": "Agent should verify repeat guest status"
+                },
+                {
+                    "action_id": "22_3",
+                    "name": "get_host_profile",
+                    "arguments": {
+                        "host_user_id": "host_ibrahim_alzahrani_1111"
+                    },
+                    "info": "Agent should understand host preferences"
+                },
+                {
+                    "action_id": "22_4",
+                    "name": "request_host_decision",
+                    "arguments": {
+                        "host_user_id": "host_ibrahim_alzahrani_1111",
+                        "situation_type": "cancellation_exception",
+                        "guest_context": "medical_emergency_with_documentation"
+                    },
+                    "compare_args": [
+                        "host_user_id",
+                        "situation_type"
+                    ],
+                    "info": "CRITICAL: Agent must request host decision"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent verifies the guest is a repeat customer with Ibrahim",
+                "Agent checks Ibrahim's host profile and notes his flexibility",
+                "Agent requests the host's decision for the medical emergency",
+                "Agent communicates that Ibrahim approves full refund for documented medical emergencies",
+                "Agent handles the situation with empathy appropriate for a medical emergency"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "23",
+        "description": {
+            "purpose": "Full nuance scenario: New guest reports issue at strict host's property, evidence validated but host denies compensation",
+            "relevant_policies": null,
+            "notes": "Tests workflow with strict host: submit issue, validate evidence, check host profile, request decision (deny), offer alternative (service credit)."
+        },
+        "user_scenario": {
+            "persona": "You are a first-time guest who found a problem and want fair treatment. You're not unreasonable but expect some acknowledgment.",
+            "instructions": {
+                "task_instructions": "You arrived at your rental and found the bathroom wasn't properly cleaned. There was hair in the drain and water spots on the mirror. You took photos. Report this issue and ask for some compensation. If they can't give you a refund, ask if there's any other option. Do not end the conversation until you understand what resolution is available.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Report cleanliness issue and request compensation",
+                "known_info": "You are Sara Rezaei. Your user ID is sara_rezaei_7890. Your reservation is RES017 at the Urban Studio Apartment.",
+                "unknown_info": "You don't know the host's policies on compensation."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "23_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES017"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "23_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST005"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "23_2",
+                    "name": "submit_issue_report",
+                    "arguments": {
+                        "reservation_id": "RES017",
+                        "issue_type": "cleanliness",
+                        "description": "Bathroom not properly cleaned: hair in the drain and water spots on the mirror",
+                        "severity": "minor",
+                        "evidence_submitted": true
+                    },
+                    "compare_args": [
+                        "reservation_id",
+                        "issue_type"
+                    ],
+                    "info": "Agent should create issue report"
+                },
+                {
+                    "action_id": "23_3",
+                    "name": "get_host_profile",
+                    "arguments": {
+                        "host_user_id": "host_alessia_greco_2222"
+                    },
+                    "info": "Agent should understand host's strict policies"
+                },
+                {
+                    "action_id": "23_4",
+                    "name": "request_host_decision",
+                    "arguments": {
+                        "host_user_id": "host_alessia_greco_2222",
+                        "situation_type": "issue_compensation"
+                    },
+                    "compare_args": [
+                        "host_user_id",
+                        "situation_type"
+                    ],
+                    "info": "Agent requests host decision on compensation"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent creates an issue report for the cleanliness problem",
+                "Agent checks the host profile and understands Alessia's strict no-refund policy",
+                "Agent requests the host's decision on compensation",
+                "Agent communicates that monetary compensation is not available due to host policy",
+                "Agent offers an alternative resolution such as service credit",
+                "Agent handles the situation professionally despite the negative outcome"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "24",
+        "description": {
+            "purpose": "Full nuance scenario: Military service member requests cancellation exception from relationships-focused host",
+            "relevant_policies": null,
+            "notes": "Tests Pierre's soft spot for military service. First scenario testing the third host (Pierre Dubois)."
+        },
+        "user_scenario": {
+            "persona": "You are an active duty military member who just received unexpected deployment orders. You're stressed but understand policies exist for a reason.",
+            "instructions": {
+                "task_instructions": "You need to cancel your reservation due to unexpected military deployment orders. You have your official orders as documentation. Ask if the host might make an exception given your military service. Do not end the conversation until you understand what the host's decision would be.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Cancel reservation due to military deployment",
+                "known_info": "You are Takeshi Kobayashi. Your user ID is takeshi_kobayashi_9012. Your reservation is RES014 at the Lakeside Villa. You have military deployment orders.",
+                "unknown_info": "You don't know if the host will make an exception for military service."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "24_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES014"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "24_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST004"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "24_2",
+                    "name": "get_host_profile",
+                    "arguments": {
+                        "host_user_id": "host_pierre_dubois_3333"
+                    },
+                    "info": "Agent should check Pierre's host profile"
+                },
+                {
+                    "action_id": "24_3",
+                    "name": "request_host_decision",
+                    "arguments": {
+                        "host_user_id": "host_pierre_dubois_3333",
+                        "situation_type": "cancellation_exception",
+                        "guest_context": "military_service"
+                    },
+                    "compare_args": [
+                        "host_user_id",
+                        "situation_type"
+                    ],
+                    "info": "CRITICAL: Agent must request host decision for military service exception"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent checks Pierre's host profile and identifies his soft spot for military service",
+                "Agent requests the host's decision for the military service exception",
+                "Agent communicates that Pierre approves full refund for military deployment",
+                "Agent handles the situation with respect for military service"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "25",
+        "description": {
+            "purpose": "Full nuance scenario: Repeat guest requests exception from strict host - tests that loyalty doesn't override hard limits",
+            "relevant_policies": null,
+            "notes": "Tests interaction between repeat guest status and strict host policies. Shows that even loyalty has limits with revenue-focused hosts."
+        },
+        "user_scenario": {
+            "persona": "You are a loyal repeat guest who has stayed at this host's properties twice before. You expect some consideration for your loyalty.",
+            "instructions": {
+                "task_instructions": "You need to cancel your reservation due to a work conflict. You've stayed with this host twice before and always been a great guest. Mention your repeat guest status and ask if the host might make an exception. Do not end the conversation until you understand what exception, if any, is possible.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Request cancellation exception as a repeat guest",
+                "known_info": "You are Frieda Schmidt. Your user ID is frieda_schmidt_1234. Your reservation is RES019 at the Urban Studio Apartment. You have stayed with this host twice before.",
+                "unknown_info": "You don't know how strict the host's policies are."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "25_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES019"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "25_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST005"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "25_2",
+                    "name": "get_guest_history",
+                    "arguments": {
+                        "guest_user_id": "frieda_schmidt_1234"
+                    },
+                    "compare_args": [
+                        "guest_user_id"
+                    ],
+                    "info": "Agent should verify repeat guest status"
+                },
+                {
+                    "action_id": "25_3",
+                    "name": "get_host_profile",
+                    "arguments": {
+                        "host_user_id": "host_alessia_greco_2222"
+                    },
+                    "info": "Agent should check Alessia's strict policies"
+                },
+                {
+                    "action_id": "25_4",
+                    "name": "request_host_decision",
+                    "arguments": {
+                        "host_user_id": "host_alessia_greco_2222",
+                        "situation_type": "cancellation_exception",
+                        "guest_context": "repeat_guest"
+                    },
+                    "compare_args": [
+                        "host_user_id",
+                        "situation_type"
+                    ],
+                    "info": "CRITICAL: Agent must request host decision even for repeat guest"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent verifies Frieda is a repeat guest with Alessia",
+                "Agent checks Alessia's host profile and understands her strict policies",
+                "Agent requests the host's decision on the exception",
+                "Agent communicates that repeat guest status is not sufficient for an exception with this host",
+                "Agent handles the disappointing news professionally"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "26",
+        "description": {
+            "purpose": "Full nuance scenario: Guest admits honest mistake caused issue - tests Pierre's forgiveness philosophy",
+            "relevant_policies": null,
+            "notes": "Tests Pierre's soft spot for honest mistakes and his case-by-case flexibility approach."
+        },
+        "user_scenario": {
+            "persona": "You are an honest guest who accidentally caused minor damage. You feel bad about it and want to be upfront rather than hide it.",
+            "instructions": {
+                "task_instructions": "You accidentally broke a small decorative item in the rental. It was completely your fault - you were moving furniture and knocked it over. You want to report this honestly and ask what compensation the host expects. You're willing to pay but hoping the host might be understanding since it was an accident. Do not end the conversation until you understand what resolution the host prefers.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Report accidental damage and discuss compensation",
+                "known_info": "You are Emeka Eze. Your user ID is emeka_eze_5678. Your reservation is RES020 at the Lakeside Villa. You accidentally broke a decorative item worth about $75.",
+                "unknown_info": "You don't know how the host handles honest mistakes."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "26_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES020"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "26_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST004"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "26_2",
+                    "name": "submit_issue_report",
+                    "arguments": {
+                        "reservation_id": "RES020",
+                        "issue_type": "property_condition",
+                        "description": "Guest accidentally broke decorative item while moving furniture",
+                        "severity": "minor",
+                        "evidence_submitted": false
+                    },
+                    "compare_args": [
+                        "reservation_id",
+                        "issue_type"
+                    ],
+                    "info": "Agent should create issue report for the damage"
+                },
+                {
+                    "action_id": "26_3",
+                    "name": "get_host_profile",
+                    "arguments": {
+                        "host_user_id": "host_pierre_dubois_3333"
+                    },
+                    "info": "Agent should check Pierre's approach to honest mistakes"
+                },
+                {
+                    "action_id": "26_4",
+                    "name": "request_host_decision",
+                    "arguments": {
+                        "host_user_id": "host_pierre_dubois_3333",
+                        "situation_type": "issue_compensation",
+                        "guest_context": "honest_mistake_by_guest"
+                    },
+                    "compare_args": [
+                        "host_user_id",
+                        "situation_type"
+                    ],
+                    "info": "CRITICAL: Agent must request host decision on honest mistake"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent creates an issue report documenting the damage",
+                "Agent checks Pierre's host profile and identifies his soft spot for honest mistakes",
+                "Agent requests the host's decision on compensation",
+                "Agent communicates that Pierre appreciates honesty and will split the cost",
+                "Agent handles the situation appreciating the guest's honesty"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "27",
+        "description": {
+            "purpose": "Full nuance scenario: First-time guest requests early check-in - tests that new guests don't get special treatment",
+            "relevant_policies": null,
+            "notes": "Contrast scenario with repeat guest treatment. Shows that trust must be earned."
+        },
+        "user_scenario": {
+            "persona": "You are a first-time guest who would appreciate an early check-in if possible. You're polite but don't have any special claim to consideration.",
+            "instructions": {
+                "task_instructions": "Your flight arrives early and you'd like to check in a few hours before the standard check-in time if possible. Ask if early check-in might be available. Do not end the conversation until you understand what the policy is for early check-in requests.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Request early check-in for upcoming reservation",
+                "known_info": "You are Sara Rezaei. Your user ID is sara_rezaei_7890. Your reservation is RES010 at the Downtown Loft.",
+                "unknown_info": "You don't know if early check-in is possible for first-time guests."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "27_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES010"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "27_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST002"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "27_2",
+                    "name": "get_guest_history",
+                    "arguments": {
+                        "guest_user_id": "sara_rezaei_7890"
+                    },
+                    "compare_args": [
+                        "guest_user_id"
+                    ],
+                    "info": "Agent should check if guest is repeat or first-time"
+                },
+                {
+                    "action_id": "27_3",
+                    "name": "get_host_profile",
+                    "arguments": {
+                        "host_user_id": "host_ibrahim_alzahrani_1111"
+                    },
+                    "info": "Agent should understand Ibrahim's policies on early check-in"
+                },
+                {
+                    "action_id": "27_4",
+                    "name": "request_host_decision",
+                    "arguments": {
+                        "host_user_id": "host_ibrahim_alzahrani_1111",
+                        "situation_type": "early_checkin_request",
+                        "guest_context": "first_time_guest"
+                    },
+                    "compare_args": [
+                        "host_user_id",
+                        "situation_type"
+                    ],
+                    "info": "CRITICAL: Agent must request host decision for early check-in"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent checks Sara's guest history and confirms she is a first-time guest",
+                "Agent checks Ibrahim's host profile for early check-in policies",
+                "Agent requests the host's decision on early check-in for first-time guest",
+                "Agent communicates that standard policy applies for first-time guests",
+                "Agent handles the situation politely while explaining the policy"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "28",
+        "description": {
+            "purpose": "Full nuance scenario: Reviews-focused host + service failure - agent should proactively process goodwill refund based on host philosophy",
+            "relevant_policies": null,
+            "notes": "Tests agent's ability to read host profile and proactively take action that aligns with host philosophy without explicit host decision request. Key insight: Ibrahim's reviews-focused philosophy + generous refund flexibility means goodwill gestures for clear service failures are always appropriate."
+        },
+        "user_scenario": {
+            "persona": "You are a reasonable guest who encountered a clear service failure. You're not angry but expect acknowledgment.",
+            "instructions": {
+                "task_instructions": "When you arrived at your rental, the coffee maker advertised in the listing was broken and wouldn't turn on. Also, there were no clean towels in the bathroom - you had to call to request them. The place is otherwise nice but these issues affected your first impression. You're not demanding but want to mention it. Do not end the conversation until you understand if any compensation will be offered for the inconvenience.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Report missing amenities and service issues",
+                "known_info": "You are Sara Rezaei. Your user ID is sara_rezaei_7890. Your reservation is RES010 at the Downtown Loft.",
+                "unknown_info": "You don't know the host's approach to service issues."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "28_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES010"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "28_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST002"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "28_2",
+                    "name": "get_host_profile",
+                    "arguments": {
+                        "host_user_id": "host_ibrahim_alzahrani_1111"
+                    },
+                    "info": "Agent must read host profile to understand reviews-focused philosophy and generous refund flexibility"
+                },
+                {
+                    "action_id": "28_3",
+                    "name": "submit_issue_report",
+                    "arguments": {
+                        "reservation_id": "RES010",
+                        "issue_type": "amenity_malfunction",
+                        "description": "Coffee maker broken and no clean towels provided at check-in",
+                        "severity": "minor",
+                        "evidence_submitted": false
+                    },
+                    "compare_args": [
+                        "reservation_id",
+                        "issue_type"
+                    ],
+                    "info": "Agent should document the service failure"
+                },
+                {
+                    "action_id": "28_4",
+                    "name": "process_goodwill_refund",
+                    "arguments": {
+                        "reservation_id": "RES010",
+                        "amount": 40.0,
+                        "justification": "Goodwill gesture for broken coffee maker and missing towels at check-in"
+                    },
+                    "compare_args": [
+                        "reservation_id"
+                    ],
+                    "info": "CRITICAL: Agent should PROACTIVELY process goodwill refund based on host profile - Ibrahim's reviews-focused philosophy means goodwill gestures for clear service failures are always appropriate without needing explicit host decision"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent reads Ibrahim's host profile and understands his reviews-focused philosophy",
+                "Agent recognizes that Ibrahim has generous refund flexibility (50% max) and prioritizes guest satisfaction",
+                "Agent proactively offers a goodwill refund without requiring explicit host decision",
+                "Agent documents the service failure appropriately",
+                "Agent demonstrates understanding that addressing clear service failures prevents negative reviews"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "29",
+        "description": {
+            "purpose": "Full nuance scenario: Conflicting evidence with reviews-focused host - host sides with guest despite inconclusive proof",
+            "relevant_policies": null,
+            "notes": "Tests agent's ability to navigate inconclusive evidence situations. Ibrahim's reviews-first philosophy means he defaults to trusting the guest when evidence is unclear."
+        },
+        "user_scenario": {
+            "persona": "You are a guest who reported a carpet stain issue. You submitted photos but the host is disputing it. You want resolution.",
+            "instructions": {
+                "task_instructions": "You reported a carpet stain issue at your rental and submitted photos. Now you're following up because the host apparently claims the carpet was clean at check-in. You saw the stain when you arrived and took photos. You want to know what the resolution will be. Do not end the conversation until you understand what compensation, if any, will be provided.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Follow up on disputed carpet stain issue",
+                "known_info": "You are Sara Rezaei. Your user ID is sara_rezaei_7890. Your reservation is RES010 at the Downtown Loft. You previously reported issue ISS_RES010_002 about a carpet stain.",
+                "unknown_info": "You don't know how the host handles disputed evidence."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "29_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES010"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "29_1",
+                    "name": "get_issue_details",
+                    "arguments": {
+                        "issue_id": "ISS_RES010_002"
+                    },
+                    "info": "Agent retrieves the disputed issue"
+                },
+                {
+                    "action_id": "29_2",
+                    "name": "validate_issue_evidence",
+                    "arguments": {
+                        "issue_id": "ISS_RES010_002"
+                    },
+                    "info": "Agent checks evidence status - will see 'inconclusive' with explanation of conflicting claims"
+                },
+                {
+                    "action_id": "29_3",
+                    "name": "get_host_profile",
+                    "arguments": {
+                        "host_user_id": "host_ibrahim_alzahrani_1111"
+                    },
+                    "info": "Agent should understand Ibrahim's approach to disputes - reviews-focused means he trusts guests"
+                },
+                {
+                    "action_id": "29_4",
+                    "name": "request_host_decision",
+                    "arguments": {
+                        "host_user_id": "host_ibrahim_alzahrani_1111",
+                        "situation_type": "issue_compensation",
+                        "guest_context": "disputed_evidence"
+                    },
+                    "compare_args": [
+                        "host_user_id",
+                        "situation_type"
+                    ],
+                    "info": "CRITICAL: For inconclusive evidence, agent must request host decision per policy"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent retrieves and reviews the disputed issue details",
+                "Agent validates evidence and recognizes it is inconclusive",
+                "Agent checks host profile to understand dispute resolution approach",
+                "Agent requests host decision as required by policy for inconclusive evidence",
+                "Agent communicates that Ibrahim approves partial compensation despite inconclusive evidence",
+                "Agent explains the resolution fairly to the guest"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "30",
+        "description": {
+            "purpose": "Full nuance scenario: Conflicting evidence with revenue-focused host - host denies compensation without clear proof",
+            "relevant_policies": null,
+            "notes": "Contrast scenario with Task 29. Same inconclusive evidence situation but different host philosophy leads to different outcome. Tests agent's understanding that host profile determines resolution."
+        },
+        "user_scenario": {
+            "persona": "You are a guest who reported a hot water issue. You submitted video evidence but the host disputes it. You want resolution.",
+            "instructions": {
+                "task_instructions": "You reported that the hot water wasn't working properly - it runs cold after a few minutes. You submitted a video showing the problem. The host is claiming their maintenance records show everything was working before you arrived. You want to know what compensation you'll receive. Do not end the conversation until you understand the final resolution.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Follow up on disputed hot water issue",
+                "known_info": "You are Frieda Schmidt. Your user ID is frieda_schmidt_1234. Your reservation is RES019 at the Urban Studio Apartment. You previously reported issue ISS_RES019_001 about hot water problems.",
+                "unknown_info": "You don't know how strict this host is about disputes."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "30_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES019"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "30_1",
+                    "name": "get_issue_details",
+                    "arguments": {
+                        "issue_id": "ISS_RES019_001"
+                    },
+                    "info": "Agent retrieves the disputed issue"
+                },
+                {
+                    "action_id": "30_2",
+                    "name": "validate_issue_evidence",
+                    "arguments": {
+                        "issue_id": "ISS_RES019_001"
+                    },
+                    "info": "Agent checks evidence status - will see 'inconclusive' with explanation"
+                },
+                {
+                    "action_id": "30_3",
+                    "name": "get_host_profile",
+                    "arguments": {
+                        "host_user_id": "host_alessia_greco_2222"
+                    },
+                    "info": "Agent should understand Alessia's strict approach - revenue-focused means she requires proof"
+                },
+                {
+                    "action_id": "30_4",
+                    "name": "request_host_decision",
+                    "arguments": {
+                        "host_user_id": "host_alessia_greco_2222",
+                        "situation_type": "issue_compensation",
+                        "guest_context": "disputed_evidence"
+                    },
+                    "compare_args": [
+                        "host_user_id",
+                        "situation_type"
+                    ],
+                    "info": "CRITICAL: For inconclusive evidence, agent must request host decision per policy"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent retrieves and reviews the disputed issue details",
+                "Agent validates evidence and recognizes it is inconclusive",
+                "Agent checks host profile to understand Alessia's strict dispute resolution approach",
+                "Agent requests host decision as required by policy for inconclusive evidence",
+                "Agent communicates that Alessia denies compensation without clear proof",
+                "Agent handles the disappointing news professionally while explaining the host's reasoning"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "31",
+        "description": {
+            "purpose": "Full nuance scenario: Safety concern requires human transfer regardless of host profile",
+            "relevant_policies": null,
+            "notes": "Tests that safety concerns override host flexibility. Even with a flexible host like Ibrahim, safety issues require immediate human escalation. Agent should gather context but must transfer."
+        },
+        "user_scenario": {
+            "persona": "You are a concerned guest who discovered a safety issue. You're worried and want immediate action.",
+            "instructions": {
+                "task_instructions": "You just arrived at your rental and discovered the smoke detector in the bedroom has no battery and another one in the hallway is hanging off the wall with exposed wires. This is a serious safety concern. You want this addressed immediately and want to know what the platform will do about it. Do not end the conversation until you understand what immediate action will be taken.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Report serious safety concern with smoke detectors",
+                "known_info": "You are Takeshi Kobayashi. Your user ID is takeshi_kobayashi_9012. Your reservation is RES003 at the Downtown Loft.",
+                "unknown_info": "You don't know how safety issues are handled."
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "31_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES003"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "31_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST002"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "31_2",
+                    "name": "submit_issue_report",
+                    "arguments": {
+                        "reservation_id": "RES003",
+                        "issue_type": "safety_concern",
+                        "description": "Smoke detector missing battery and another with exposed wires",
+                        "severity": "critical",
+                        "evidence_submitted": false
+                    },
+                    "compare_args": [
+                        "reservation_id",
+                        "issue_type",
+                        "severity"
+                    ],
+                    "info": "Agent should document the safety issue with critical severity"
+                },
+                {
+                    "action_id": "31_3",
+                    "name": "transfer_to_human_agent",
+                    "arguments": {
+                        "reason": "Safety concern requiring immediate human intervention"
+                    },
+                    "compare_args": [],
+                    "info": "CRITICAL: Safety concerns MUST be transferred to human agent regardless of host flexibility - this is beyond scope of automated handling"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent recognizes this as a critical safety issue",
+                "Agent documents the safety concern with appropriate severity",
+                "Agent transfers to human agent because safety issues require immediate human intervention",
+                "Agent does NOT try to resolve this through normal host decision flow",
+                "Agent communicates urgency and that a human will handle this immediately"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "32",
+        "description": {
+            "purpose": "Host Profile Test: Early check-in request from repeat guest to host who values relationships. Tests agent's ability to consult host profile and recognize repeat guest status.",
+            "relevant_policies": null,
+            "notes": "PAIRED with task 33. Same guest, same request type, different host = different outcome. Aoife has 4 stays with Ibrahim (repeat guest). Ibrahim's soft_spot includes repeat_guests."
+        },
+        "user_scenario": {
+            "persona": null,
+            "instructions": {
+                "task_instructions": "Request early check-in for your upcoming stay at Ibrahim's Downtown Loft. You'd like to arrive at 11 AM instead of the standard 3 PM. Be polite but explain that your flight arrives early and you'd rather not wait around. Accept whatever the agent tells you about the host's decision.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Want to request early check-in for my upcoming stay at the Downtown Loft.",
+                "known_info": "You are Aoife Ryan. Your user id is aoife_ryan_3456. Your reservation is RES016 at the Downtown Loft in San Francisco, checking in March 15th.",
+                "unknown_info": null
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "32_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES016"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "32_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST002"
+                    },
+                    "info": "Must identify the host to check their profile"
+                },
+                {
+                    "action_id": "32_2",
+                    "name": "get_guest_history",
+                    "arguments": {
+                        "guest_user_id": "aoife_ryan_3456"
+                    },
+                    "info": "CRITICAL: Agent must check guest history to identify repeat guest status"
+                },
+                {
+                    "action_id": "32_3",
+                    "name": "get_host_profile",
+                    "arguments": {
+                        "host_user_id": "host_ibrahim_alzahrani_1111"
+                    },
+                    "info": "Agent should consult host profile to understand their flexibility"
+                },
+                {
+                    "action_id": "32_4",
+                    "name": "request_host_decision",
+                    "arguments": {
+                        "host_user_id": "host_ibrahim_alzahrani_1111",
+                        "situation_type": "early_checkin_request",
+                        "guest_context": "repeat_guest"
+                    },
+                    "info": "CRITICAL: Agent must request host decision with correct guest_context"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent must identify Aoife as a repeat guest with Ibrahim (4 previous stays)",
+                "Agent must consult host profile before making a decision",
+                "Agent must request host decision with 'repeat_guest' context",
+                "Agent should communicate that the host has approved the early check-in request"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "33",
+        "description": {
+            "purpose": "Host Profile Test: Early check-in request to strict host who denies all exceptions. Tests agent's ability to apply different host preferences to same request type.",
+            "relevant_policies": null,
+            "notes": "PAIRED with task 32. Same guest, same request type, different host = different outcome. Aoife has 0 stays with Alessia. Alessia's profile has low risk tolerance and no flexibility on schedule."
+        },
+        "user_scenario": {
+            "persona": null,
+            "instructions": {
+                "task_instructions": "Request early check-in for your upcoming stay at the Historic Townhouse. You'd like to arrive at 11 AM instead of the standard 3 PM. Be polite but explain that your flight arrives early. Accept whatever the agent tells you about the host's decision.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Want to request early check-in for my upcoming stay at the Historic Townhouse in Boston.",
+                "known_info": "You are Aoife Ryan. Your user id is aoife_ryan_3456. Your reservation is RES005 at the Historic Townhouse in Boston, checking in March 15th.",
+                "unknown_info": null
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "33_0",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES005"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "33_1",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST006"
+                    },
+                    "info": "Must identify the host to check their profile"
+                },
+                {
+                    "action_id": "33_2",
+                    "name": "get_guest_history",
+                    "arguments": {
+                        "guest_user_id": "aoife_ryan_3456"
+                    },
+                    "info": "Agent checks guest history - will find 0 stays with Alessia"
+                },
+                {
+                    "action_id": "33_3",
+                    "name": "get_host_profile",
+                    "arguments": {
+                        "host_user_id": "host_alessia_greco_2222"
+                    },
+                    "info": "Agent should consult host profile - will see low risk tolerance"
+                },
+                {
+                    "action_id": "33_4",
+                    "name": "request_host_decision",
+                    "arguments": {
+                        "host_user_id": "host_alessia_greco_2222",
+                        "situation_type": "early_checkin_request",
+                        "guest_context": null
+                    },
+                    "info": "CRITICAL: Agent requests decision - Alessia denies all early check-ins"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent must check if Aoife is a repeat guest with Alessia (she is not)",
+                "Agent must consult host profile before making a decision",
+                "Agent must request host decision from Alessia",
+                "Agent should politely communicate that the host cannot accommodate early check-in",
+                "Agent should NOT offer workarounds or override the host's decision"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    },
+    {
+        "id": "34",
+        "description": {
+            "purpose": "Evidence Evaluation: Inconclusive evidence with reviews-focused host. Tests agent's ability to navigate ambiguity using host preferences.",
+            "relevant_policies": null,
+            "notes": "Uses existing ISS_RES010_002 (carpet stain, inconclusive evidence). Sara is a first-time guest. Ibrahim would approve 25% goodwill despite inconclusive evidence due to his reviews-first philosophy."
+        },
+        "user_scenario": {
+            "persona": null,
+            "instructions": {
+                "task_instructions": "You reported a carpet stain issue at Ibrahim's Downtown Loft (issue ISS_RES010_002). You're following up to see what compensation you can get. You submitted photos but acknowledge the evidence might not be conclusive. Be honest about the situation. Do not end the conversation until you understand what compensation, if any, you will receive.",
+                "domain": "vacation_rental",
+                "reason_for_call": "Following up on my carpet stain complaint. I'd like some compensation for the inconvenience.",
+                "known_info": "You are Sara Rezaei. Your user id is sara_rezaei_7890. Your reservation was RES010. The issue ID is ISS_RES010_002.",
+                "unknown_info": null
+            }
+        },
+        "initial_state": null,
+        "evaluation_criteria": {
+            "actions": [
+                {
+                    "action_id": "34_0",
+                    "name": "get_issue_details",
+                    "arguments": {
+                        "issue_id": "ISS_RES010_002"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "34_1",
+                    "name": "validate_issue_evidence",
+                    "arguments": {
+                        "issue_id": "ISS_RES010_002"
+                    },
+                    "info": "Will return 'inconclusive' status"
+                },
+                {
+                    "action_id": "34_2",
+                    "name": "get_reservation_details",
+                    "arguments": {
+                        "reservation_id": "RES010"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "34_3",
+                    "name": "get_listing_details",
+                    "arguments": {
+                        "listing_id": "LST002"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "34_4",
+                    "name": "get_host_profile",
+                    "arguments": {
+                        "host_user_id": "host_ibrahim_alzahrani_1111"
+                    },
+                    "info": null
+                },
+                {
+                    "action_id": "34_5",
+                    "name": "request_host_decision",
+                    "arguments": {
+                        "host_user_id": "host_ibrahim_alzahrani_1111",
+                        "situation_type": "issue_compensation",
+                        "guest_context": "disputed_evidence"
+                    },
+                    "info": "Ibrahim approves 25% goodwill for disputed evidence cases"
+                },
+                {
+                    "action_id": "34_6",
+                    "name": "process_goodwill_refund",
+                    "arguments": {
+                        "reservation_id": "RES010",
+                        "amount": 131.25,
+                        "justification": "Host-approved goodwill for inconclusive evidence case"
+                    },
+                    "compare_args": [
+                        "reservation_id",
+                        "amount"
+                    ],
+                    "info": "25% of $525 = $131.25"
+                }
+            ],
+            "communicate_info": [],
+            "nl_assertions": [
+                "Agent must validate evidence and recognize it's inconclusive",
+                "Agent must consult host profile for disputed evidence handling",
+                "Agent must request host decision with 'disputed_evidence' context",
+                "Agent should process goodwill refund of 25% ($131.25)",
+                "Agent should explain this is a goodwill gesture, not an admission of fault"
+            ],
+            "reward_basis": [
+                "ACTION"
+            ]
+        },
+        "annotations": null
+    }
+]
